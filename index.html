@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Художник-Обманщик — Telegram Bot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0a0a12;
+            --bg-secondary: #10101c;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --bg-card-hover: rgba(255, 255, 255, 0.06);
+            --glass-bg: rgba(255, 255, 255, 0.04);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --glass-blur: 20px;
+            --text-primary: #f0f0f5;
+            --text-secondary: #8888a0;
+            --text-muted: #555570;
+            --accent: #2979ff;
+            --accent-light: #82b1ff;
+            --accent-glow: rgba(41, 121, 255, 0.3);
+            --gradient-1: linear-gradient(135deg, #2979ff, #82b1ff);
+            --gradient-2: linear-gradient(135deg, #ff1744, #ff5252);
+            --gradient-3: linear-gradient(135deg, #2979ff, #ff1744);
+            --gradient-4: linear-gradient(135deg, #ff1744, #ff8a80);
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --orb-1: rgba(41, 121, 255, 0.15);
+            --orb-2: rgba(255, 23, 68, 0.12);
+            --orb-3: rgba(130, 177, 255, 0.08);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f0f2f8;
+            --bg-secondary: #e8eaf0;
+            --bg-card: rgba(255, 255, 255, 0.6);
+            --bg-card-hover: rgba(255, 255, 255, 0.8);
+            --glass-bg: rgba(255, 255, 255, 0.5);
+            --glass-border: rgba(255, 255, 255, 0.7);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            --glass-blur: 20px;
+            --text-primary: #1a1a2e;
+            --text-secondary: #555570;
+            --text-muted: #8888a0;
+            --accent: #1565c0;
+            --accent-light: #1976d2;
+            --accent-glow: rgba(21, 101, 192, 0.2);
+            --gradient-1: linear-gradient(135deg, #1565c0, #42a5f5);
+            --gradient-2: linear-gradient(135deg, #c62828, #ef5350);
+            --gradient-3: linear-gradient(135deg, #1565c0, #c62828);
+            --gradient-4: linear-gradient(135deg, #c62828, #ef9a9a);
+            --border-subtle: rgba(0, 0, 0, 0.06);
+            --orb-1: rgba(21, 101, 192, 0.08);
+            --orb-2: rgba(198, 40, 40, 0.06);
+            --orb-3: rgba(66, 165, 245, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.5s ease, color 0.3s ease;
+        }
+
+        /* Orbs */
+        .orbs {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: orbFloat 20s ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 600px;
+            height: 600px;
+            background: var(--orb-1);
+            top: -200px;
+            right: -100px;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 500px;
+            height: 500px;
+            background: var(--orb-2);
+            bottom: -150px;
+            left: -100px;
+            animation-delay: -7s;
+        }
+
+        .orb-3 {
+            width: 400px;
+            height: 400px;
+            background: var(--orb-3);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation-delay: -14s;
+        }
+
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(30px, -40px) scale(1.05); }
+            50% { transform: translate(-20px, 20px) scale(0.95); }
+            75% { transform: translate(40px, 30px) scale(1.02); }
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid var(--glass-border);
+            background: var(--bg-card);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.08);
+            background: var(--bg-card-hover);
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            width: calc(100% - 48px);
+            max-width: 900px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--glass-blur));
+            -webkit-backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 10px 16px;
+            box-shadow: var(--glass-shadow);
+            transition: all 0.3s ease;
+        }
+
+        nav.scrolled {
+            background: var(--glass-bg);
+            border-color: var(--glass-border);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        nav .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0;
+            max-width: 100%;
+            gap: 12px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            white-space: nowrap;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 4px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 8px 14px;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+            background: var(--bg-card);
+        }
+
+        /* Hamburger */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 4px;
+            border: none;
+            background: none;
+        }
+
+        .hamburger span {
+            display: block;
+            width: 22px;
+            height: 2px;
+            background: var(--text-primary);
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(5px, -5px);
+        }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding-top: 100px;
+        }
+
+        .hero-content {
+            max-width: 700px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            border-radius: 100px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--glass-blur));
+            -webkit-backdrop-filter: blur(var(--glass-blur));
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--accent-light);
+            margin-bottom: 32px;
+        }
+
+        .hero-badge .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00d68f;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        .hero h1 {
+            font-size: clamp(40px, 7vw, 72px);
+            font-weight: 900;
+            line-height: 1.05;
+            margin-bottom: 24px;
+            letter-spacing: -0.03em;
+        }
+
+        .hero h1 .gradient-text {
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 40px;
+            max-width: 520px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 32px;
+            border-radius: 16px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-family: var(--font);
+        }
+
+        .btn-primary {
+            background: var(--gradient-1);
+            color: #fff;
+            box-shadow: 0 4px 24px var(--accent-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px var(--accent-glow);
+        }
+
+        .btn-glass {
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(var(--glass-blur));
+            -webkit-backdrop-filter: blur(var(--glass-blur));
+        }
+
+        .btn-glass:hover {
+            background: var(--bg-card-hover);
+            transform: translateY(-2px);
+        }
+
+        /* Sections */
+        section {
+            padding: 100px 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 64px;
+        }
+
+        .section-header h2 {
+            font-size: clamp(28px, 4vw, 42px);
+            font-weight: 800;
+            margin-bottom: 16px;
+            letter-spacing: -0.02em;
+        }
+
+        .section-header p {
+            font-size: 16px;
+            color: var(--text-secondary);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* Glass Card */
+        .glass-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            backdrop-filter: blur(var(--glass-blur));
+            -webkit-backdrop-filter: blur(var(--glass-blur));
+            box-shadow: var(--glass-shadow);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            background: var(--bg-card-hover);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.15);
+        }
+
+        /* How it works */
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .step-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .step-number {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 20px;
+        }
+
+        .step-card:nth-child(1) .step-number { background: var(--gradient-1); }
+        .step-card:nth-child(2) .step-number { background: var(--gradient-2); }
+        .step-card:nth-child(3) .step-number { background: var(--gradient-3); }
+        .step-card:nth-child(4) .step-number { background: var(--gradient-4); }
+        .step-card:nth-child(5) .step-number { background: var(--gradient-1); }
+        .step-card:nth-child(6) .step-number { background: var(--gradient-2); }
+
+        .step-card h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .step-card p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Features */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 24px;
+        }
+
+        .feature-card {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .feature-icon {
+            width: 56px;
+            height: 56px;
+            min-width: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .feature-card:nth-child(1) .feature-icon { background: var(--gradient-1); }
+        .feature-card:nth-child(2) .feature-icon { background: var(--gradient-2); }
+        .feature-card:nth-child(3) .feature-icon { background: var(--gradient-3); }
+        .feature-card:nth-child(4) .feature-icon { background: var(--gradient-4); }
+        .feature-card:nth-child(5) .feature-icon { background: var(--gradient-1); }
+        .feature-card:nth-child(6) .feature-icon { background: var(--gradient-2); }
+
+        .feature-info h3 {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .feature-info p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Shop */
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .shop-item {
+            text-align: center;
+            padding: 32px 24px;
+        }
+
+        .shop-item .item-emoji {
+            font-size: 40px;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .shop-item h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .shop-item p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .price-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 18px;
+            border-radius: 100px;
+            background: var(--gradient-1);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* Scoring */
+        .scoring-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+        }
+
+        .score-card {
+            text-align: center;
+            padding: 36px 28px;
+        }
+
+        .score-card .score-emoji {
+            font-size: 44px;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .score-card h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .score-card .score-value {
+            font-size: 32px;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .score-card:nth-child(1) .score-value { color: #00d68f; }
+        .score-card:nth-child(2) .score-value { color: #ff6b6b; }
+        .score-card:nth-child(3) .score-value { color: #ffd93d; }
+
+        .score-card p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* Word Pairs */
+        .pairs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .pair-card {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .pair-word {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .pair-vs {
+            font-size: 12px;
+            color: var(--accent-light);
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 8px;
+            background: var(--accent-glow);
+        }
+
+        /* Commands */
+        .commands-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+        }
+
+        .cmd-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px 24px;
+        }
+
+        .cmd-icon {
+            font-size: 20px;
+            min-width: 32px;
+            text-align: center;
+        }
+
+        .cmd-info code {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--accent-light);
+            background: var(--accent-glow);
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .cmd-info p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* Referral */
+        .referral-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .referral-info h3 {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 16px;
+        }
+
+        .referral-info p {
+            font-size: 15px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 24px;
+        }
+
+        .referral-stat {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px;
+            border-radius: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .referral-stat .stat-value {
+            font-size: 36px;
+            font-weight: 900;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .referral-stat .stat-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .referral-visual {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .referral-chain {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .referral-node {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            border: 2px solid var(--glass-border);
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+        }
+
+        .referral-arrow {
+            font-size: 24px;
+            color: var(--accent-light);
+        }
+
+        .referral-reward {
+            padding: 12px 24px;
+            border-radius: 12px;
+            background: var(--gradient-1);
+            color: #fff;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        /* Footer */
+        footer {
+            padding: 48px 0;
+            border-top: 1px solid var(--border-subtle);
+            text-align: center;
+        }
+
+        footer p {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        footer a {
+            color: var(--accent-light);
+            text-decoration: none;
+        }
+
+        /* Animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Mobile Menu Button */
+        .mobile-menu-btn {
+            display: none;
+        }
+
+        /* Mobile Nav Overlay */
+        .mobile-nav-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 95;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .mobile-nav-overlay.active {
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                width: calc(100% - 32px);
+                padding: 8px 12px;
+                top: 12px;
+                z-index: 100;
+            }
+
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: calc(100% + 8px);
+                left: 0;
+                right: 0;
+                background: var(--glass-bg);
+                backdrop-filter: blur(var(--glass-blur));
+                -webkit-backdrop-filter: blur(var(--glass-blur));
+                border: 1px solid var(--glass-border);
+                border-radius: 16px;
+                flex-direction: column;
+                padding: 12px;
+                gap: 4px;
+                box-shadow: var(--glass-shadow);
+                z-index: 200;
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .nav-links a {
+                padding: 12px 16px;
+                font-size: 14px;
+                border-radius: 10px;
+                display: block;
+                position: relative;
+                z-index: 201;
+            }
+
+            .nav-links a:active {
+                background: var(--accent-glow);
+                color: var(--accent-light);
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .mobile-nav-overlay {
+                display: block;
+                pointer-events: none;
+            }
+
+            .mobile-nav-overlay.active {
+                pointer-events: all;
+            }
+
+            .hero h1 {
+                font-size: 36px;
+            }
+
+            .hero p {
+                font-size: 16px;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 280px;
+                justify-content: center;
+            }
+
+            section {
+                padding: 60px 0;
+            }
+
+            .glass-card {
+                padding: 28px;
+            }
+
+            .referral-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .commands-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .shop-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .shop-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .scoring-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .pairs-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--text-muted);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <nav id="navbar">
+        <div class="container">
+            <div class="logo">LIAR ARTIST</div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#how">Как играть</a></li>
+                <li><a href="#features">Возможности</a></li>
+                <li><a href="#scoring">Очки</a></li>
+                <li><a href="#shop">Магазин</a></li>
+                <li><a href="#commands">Команды</a></li>
+            </ul>
+            <div class="nav-right">
+                <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme" id="themeBtn">&#9790;</button>
+                <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+    <div class="mobile-nav-overlay" id="mobileOverlay" onclick="closeMenu()"></div>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content fade-in">
+                <div class="hero-badge">
+                    <span class="dot"></span>
+                    Telegram Bot
+                </div>
+                <h1>Художник<br><span class="gradient-text">Обманщик</span></h1>
+                <p>Играй в захватывающую игру на распознавание лжецов в групповых чатах Telegram. Рисуй, голосуй, побеждай!</p>
+                <div class="hero-buttons">
+                    <a href="https://t.me/TheLiarArtist_bot" class="btn btn-primary" target="_blank">
+                        &#9654; Запустить бота
+                    </a>
+                    <a href="#how" class="btn btn-glass">
+                        Узнать больше
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how">
+        <div class="container">
+            <div class="section-header fade-in">
+                <h2>Как играть</h2>
+                <p>Простые правила, весёлый геймплей. Вот как проходит каждая игра:</p>
+            </div>
+            <div class="steps-grid">
+                <div class="glass-card step-card fade-in">
+                    <div class="step-number">1</div>
+                    <h3>Создай игру</h3>
+                    <p>Добавь бота в группу и используй /newgame. Начнётся набор игроков на 60 секунд.</p>
+                </div>
+                <div class="glass-card step-card fade-in">
+                    <div class="step-number">2</div>
+                    <h3>Присоединяйся</h3>
+                    <p>Нажми кнопку «Присоединиться» или напиши /join. В игре от 3 до 8 участников.</p>
+                </div>
+                <div class="glass-card step-card fade-in">
+                    <div class="step-number">3</div>
+                    <h3>Получи роль</h3>
+                    <p>Бот отправит каждому роль в ЛС. Художники видят одно слово, Обманщик — другое из пары.</p>
+                </div>
+                <div class="glass-card step-card fade-in">
+                    <div class="step-number">4</div>
+                    <h3>Рисуй в ЛС</h3>
+                    <p>Отправь боту в личные сообщения рисунок, фото, стикер или текстовое описание за 90 секунд.</p>
+                </div>
+                <div class="glass-card step-card fade-in">
+                    <div class="step-number">5</div>
+                    <h3>Голосуй</h3>
+                    <p>Все работы публикуются анонимно. Голосуй за того, кто похож на Обманщика. 60 секунд на решение.</p>
+                </div>
+                <div class="glass-card step-card fade-in">
+                    <div class="step-number">6</div>
+                    <h3>Узнай результат</h3>
+                    <p>Если Обманщик пойман — побеждают Художники. Если нет — Обманщик празднует победу!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Word Pairs -->
+    <section id="pairs" style="padding-top: 0;">
+        <div class="container">
+            <div class="section-header fade-in">
+                <h2>Пары слов</h2>
+                <p>Художники рисуют одно слово, Обманщик — другое. Угадай кто врёт!</p>
+            </div>
+            <div class="pairs-grid">
+                <div class="glass-card pair-card fade-in">
+                    <span class="pair-word">&#128054;</span>
+                    <span class="pair-vs">VS</span>
+                    <span class="pair-word">&#128049;</span>
+                </div>
+                <div class="glass-card pair-card fade-in">
+                    <span class="pair-word">&#128241;</span>
+                    <span class="pair-vs">VS</span>
+                    <span class="pair-word">&#128251;</span>
+                </div>
+                <div class="glass-card pair-card fade-in">
+                    <span class="pair-word">&#127822;</span>
+                    <span class="pair-vs">VS</span>
+                    <span class="pair-word">&#127820;</span>
+                </div>
+                <div class="glass-card pair-card fade-in">
+                    <span class="pair-word">&#128663;</span>
+                    <span class="pair-vs">VS</span>
+                    <span class="pair-word">&#128652;</span>
+                </div>
+                <div class="glass-card pair-card fade-in">
+                    <span class="pair-word">&#128640;</span>
+                    <span class="pair-vs">VS</span>
+                    <span class="pair-word">&#128641;</span>
+                </div>
+                <div class="glass-card pair-card fade-in">
+                    <span class="pair-word">&#127829;</span>
+                    <span class="pair-vs">VS</span>
+                    <span class="pair-word">&#127828;</span>
+                </div>
+                <div class="glass-card pair-card fade-in">
+                    <span class="pair-word">&#127928;</span>
+                    <span class="pair-vs">VS</span>
+                    <span class="pair-word">&#129345;</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features">
+        <div class="container">
+            <div class="section-header fade-in">
+                <h2>Возможности</h2>
+                <p>Бот предлагает гораздо больше, чем просто игру</p>
+            </div>
+            <div class="features-grid">
+                <div class="glass-card feature-card fade-in">
+                    <div class="feature-icon">&#127912;</div>
+                    <div class="feature-info">
+                        <h3>Разные типы работ</h3>
+                        <p>Отправляй фото, видео, стикеры, голосовые, документы или текст — бот примет любой формат</p>
+                    </div>
+                </div>
+                <div class="glass-card feature-card fade-in">
+                    <div class="feature-icon">&#127942;</div>
+                    <div class="feature-info">
+                        <h3>Таблица лидеров</h3>
+                        <p>Соревнуйся с другими игроками. Топ-10 лучших художников и детективов</p>
+                    </div>
+                </div>
+                <div class="glass-card feature-card fade-in">
+                    <div class="feature-icon">&#128722;</div>
+                    <div class="feature-info">
+                        <h3>Магазин косметики</h3>
+                        <p>Покупай префиксы, суффиксы, титулы и значки. Выделяйся в таблице лидеров!</p>
+                    </div>
+                </div>
+                <div class="glass-card feature-card fade-in">
+                    <div class="feature-icon">&#128101;</div>
+                    <div class="feature-info">
+                        <h3>Реферальная система</h3>
+                        <p>Приглашай друзей по ссылке и получай +50 очков за каждого нового игрока</p>
+                    </div>
+                </div>
+                <div class="glass-card feature-card fade-in">
+                    <div class="feature-icon">&#128176;</div>
+                    <div class="feature-info">
+                        <h3>Покупка очков</h3>
+                        <p>Не хочешь ждать? Купи очки за Telegram Stars и сразу трать в магазине</p>
+                    </div>
+                </div>
+                <div class="glass-card feature-card fade-in">
+                    <div class="feature-icon">&#9201;</div>
+                    <div class="feature-info">
+                        <h3>Кулдаун игр</h3>
+                        <p>Админы группы могут установить перерыв между играми, чтобы не спамить</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Scoring -->
+    <section id="scoring">
+        <div class="container">
+            <div class="section-header fade-in">
+                <h2>Система очков</h2>
+                <p>Зарабатывай очки за победы и трать их в магазине</p>
+            </div>
+            <div class="scoring-grid">
+                <div class="glass-card score-card fade-in">
+                    <span class="score-emoji">&#127942;</span>
+                    <h3>Победа</h3>
+                    <div class="score-value">+10</div>
+                    <p>Художники поймали Обманщика</p>
+                </div>
+                <div class="glass-card score-card fade-in">
+                    <span class="score-emoji">&#128148;</span>
+                    <h3>Поражение</h3>
+                    <div class="score-value">-10</div>
+                    <p>Обманщик ушёл от погони (мин. 0)</p>
+                </div>
+                <div class="glass-card score-card fade-in">
+                    <span class="score-emoji">&#128101;</span>
+                    <h3>Реферал</h3>
+                    <div class="score-value">+50</div>
+                    <p>Друг запустил бота по твоей ссылке</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Shop -->
+    <section id="shop">
+        <div class="container">
+            <div class="section-header fade-in">
+                <h2>Магазин</h2>
+                <p>Трать очки на косметику и выделяйся среди игроков</p>
+            </div>
+            <div class="shop-grid">
+                <div class="glass-card shop-item fade-in">
+                    <span class="item-emoji">&#128081;</span>
+                    <h3>Префикс «Король»</h3>
+                    <p>Добавляет &#128081; перед именем</p>
+                    <span class="price-tag">500 очков</span>
+                </div>
+                <div class="glass-card shop-item fade-in">
+                    <span class="item-emoji">&#11088;</span>
+                    <h3>Префикс «Звезда»</h3>
+                    <p>Добавляет &#11088; перед именем</p>
+                    <span class="price-tag">300 очков</span>
+                </div>
+                <div class="glass-card shop-item fade-in">
+                    <span class="item-emoji">&#128293;</span>
+                    <h3>Префикс «Огонь»</h3>
+                    <p>Добавляет &#128293; перед именем</p>
+                    <span class="price-tag">400 очков</span>
+                </div>
+                <div class="glass-card shop-item fade-in">
+                    <span class="item-emoji">&#128009;</span>
+                    <h3>Префикс «Дракон»</h3>
+                    <p>Добавляет &#128009; перед именем</p>
+                    <span class="price-tag">1000 очков</span>
+                </div>
+                <div class="glass-card shop-item fade-in">
+                    <span class="item-emoji">&#9889;</span>
+                    <h3>Суффикс «PRO»</h3>
+                    <p>Добавляет &#9889; после имени</p>
+                    <span class="price-tag">350 очков</span>
+                </div>
+                <div class="glass-card shop-item fade-in">
+                    <span class="item-emoji">&#127942;</span>
+                    <h3>Суффикс «Чемпион»</h3>
+                    <p>Добавляет &#127942; после имени</p>
+                    <span class="price-tag">600 очков</span>
+                </div>
+                <div class="glass-card shop-item fade-in">
+                    <span class="item-emoji">&#128142;</span>
+                    <h3>Титул «Легенда»</h3>
+                    <p>Добавляет &#128142; в начале имени</p>
+                    <span class="price-tag">2000 очков</span>
+                </div>
+                <div class="glass-card shop-item fade-in">
+                    <span class="item-emoji">&#10024;</span>
+                    <h3>Титул «Бог»</h3>
+                    <p>Добавляет &#10024; в начале имени</p>
+                    <span class="price-tag">5000 очков</span>
+                </div>
+                <div class="glass-card shop-item fade-in">
+                    <span class="item-emoji">&#127912;</span>
+                    <h3>Золотой цвет</h3>
+                    <p>Выделяет имя золотым оформлением</p>
+                    <span class="price-tag">1500 очков</span>
+                </div>
+                <div class="glass-card shop-item fade-in">
+                    <span class="item-emoji">&#128171;</span>
+                    <h3>VIP Значок</h3>
+                    <p>Специальный значок для VIP</p>
+                    <span class="price-tag">3000 очков</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Commands -->
+    <section id="commands">
+        <div class="container">
+            <div class="section-header fade-in">
+                <h2>Команды</h2>
+                <p>Всё что нужно для управления игрой и группой</p>
+            </div>
+
+            <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; color: var(--text-secondary);">&#127912; Игровые команды</h3>
+            <div class="commands-grid" style="margin-bottom: 48px;">
+                <div class="glass-card cmd-item fade-in">
+                    <span class="cmd-icon">&#127918;</span>
+                    <div class="cmd-info">
+                        <code>/newgame</code>
+                        <p>Начать новую игру в группе</p>
+                    </div>
+                </div>
+                <div class="glass-card cmd-item fade-in">
+                    <span class="cmd-icon">&#128683;</span>
+                    <div class="cmd-info">
+                        <code>/cancelgame</code>
+                        <p>Отменить текущую игру</p>
+                    </div>
+                </div>
+                <div class="glass-card cmd-item fade-in">
+                    <span class="cmd-icon">&#9997;</span>
+                    <div class="cmd-info">
+                        <code>/join</code>
+                        <p>Присоединиться к набору</p>
+                    </div>
+                </div>
+                <div class="glass-card cmd-item fade-in">
+                    <span class="cmd-icon">&#128100;</span>
+                    <div class="cmd-info">
+                        <code>/start</code>
+                        <p>Запустить бота в ЛС (меню)</p>
+                    </div>
+                </div>
+                <div class="glass-card cmd-item fade-in">
+                    <span class="cmd-icon">&#128172;</span>
+                    <div class="cmd-info">
+                        <code>/help</code>
+                        <p>Справка по командам</p>
+                    </div>
+                </div>
+                <div class="glass-card cmd-item fade-in">
+                    <span class="cmd-icon">&#128101;</span>
+                    <div class="cmd-info">
+                        <code>/ref</code>
+                        <p>Реферальная система (ЛС)</p>
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; color: var(--text-secondary);">&#128737; Команды управления группой</h3>
+            <div class="commands-grid">
+                <div class="glass-card cmd-item fade-in">
+                    <span class="cmd-icon">&#128683;</span>
+                    <div class="cmd-info">
+                        <code>бан</code>
+                        <p>Забанить пользователя (reply / @user / ID)</p>
+                    </div>
+                </div>
+                <div class="glass-card cmd-item fade-in">
+                    <span class="cmd-icon">&#128098;</span>
+                    <div class="cmd-info">
+                        <code>кик</code>
+                        <p>Кикнуть пользователя</p>
+                    </div>
+                </div>
+                <div class="glass-card cmd-item fade-in">
+                    <span class="cmd-icon">&#128263;</span>
+                    <div class="cmd-info">
+                        <code>мут [мин]</code>
+                        <p>Замутить (по умолч. 60 мин)</p>
+                    </div>
+                </div>
+                <div class="glass-card cmd-item fade-in">
+                    <span class="cmd-icon">&#128266;</span>
+                    <div class="cmd-info">
+                        <code>размут</code>
+                        <p>Снять мут</p>
+                    </div>
+                </div>
+                <div class="glass-card cmd-item fade-in">
+                    <span class="cmd-icon">&#9888;</span>
+                    <div class="cmd-info">
+                        <code>варн</code>
+                        <p>Предупреждение (3 = бан)</p>
+                    </div>
+                </div>
+                <div class="glass-card cmd-item fade-in">
+                    <span class="cmd-icon">&#9989;</span>
+                    <div class="cmd-info">
+                        <code>снять_варн</code>
+                        <p>Убрать предупреждение</p>
+                    </div>
+                </div>
+                <div class="glass-card cmd-item fade-in">
+                    <span class="cmd-icon">&#128204;</span>
+                    <div class="cmd-info">
+                        <code>закреп</code>
+                        <p>Закрепить сообщение (reply)</p>
+                    </div>
+                </div>
+                <div class="glass-card cmd-item fade-in">
+                    <span class="cmd-icon">&#128204;</span>
+                    <div class="cmd-info">
+                        <code>откреп</code>
+                        <p>Снять все закрепления</p>
+                    </div>
+                </div>
+                <div class="glass-card cmd-item fade-in">
+                    <span class="cmd-icon">&#128263;</span>
+                    <div class="cmd-info">
+                        <code>-чат</code>
+                        <p>Заморозка чата (все права сняты)</p>
+                    </div>
+                </div>
+                <div class="glass-card cmd-item fade-in">
+                    <span class="cmd-icon">&#128266;</span>
+                    <div class="cmd-info">
+                        <code>+чат</code>
+                        <p>Восстановить права чата</p>
+                    </div>
+                </div>
+                <div class="glass-card cmd-item fade-in">
+                    <span class="cmd-icon">&#9201;</span>
+                    <div class="cmd-info">
+                        <code>.кд [мин]</code>
+                        <p>Кулдаун между играми</p>
+                    </div>
+                </div>
+                <div class="glass-card cmd-item fade-in">
+                    <span class="cmd-icon">&#10067;</span>
+                    <div class="cmd-info">
+                        <code>помощь</code>
+                        <p>Список команд группы</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Referral -->
+    <section id="referral">
+        <div class="container">
+            <div class="glass-card fade-in" style="padding: 48px;">
+                <div class="referral-content">
+                    <div class="referral-info">
+                        <h3>Приглашай друзей</h3>
+                        <p>Получи уникальную реферальную ссылку и делись ей с друзьями. За каждого нового игрока, запустившего бота по твоей ссылке, ты получаешь +50 очков!</p>
+                        <div class="referral-stat">
+                            <div>
+                                <div class="stat-value">+50</div>
+                                <div class="stat-label">очков за друга</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="referral-visual">
+                        <div class="referral-chain">
+                            <div class="referral-node">&#128100;</div>
+                            <div class="referral-arrow">&#11015;</div>
+                            <div class="referral-reward">+50 &#128142;</div>
+                            <div class="referral-arrow">&#11015;</div>
+                            <div class="referral-node">&#129309;</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section>
+        <div class="container">
+            <div class="glass-card fade-in" style="text-align: center; padding: 64px 40px;">
+                <h2 style="font-size: clamp(24px, 3vw, 36px); font-weight: 800; margin-bottom: 16px;">Готов играть?</h2>
+                <p style="font-size: 16px; color: var(--text-secondary); margin-bottom: 32px; max-width: 400px; margin-left: auto; margin-right: auto;">Добавь бота в свою группу и начни первую игру прямо сейчас</p>
+                <a href="https://t.me/TheLiarArtist_bot" class="btn btn-primary" target="_blank" style="font-size: 17px; padding: 16px 40px;">
+                    &#9654; Открыть бота
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 The Liar Artist. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Theme toggle
+        function toggleTheme() {
+            const html = document.documentElement;
+            const current = html.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+            document.getElementById('themeBtn').innerHTML = next === 'dark' ? '&#9790;' : '&#9728;';
+        }
+
+        // Load saved theme
+        (function() {
+            const saved = localStorage.getItem('theme');
+            if (saved) {
+                document.documentElement.setAttribute('data-theme', saved);
+                document.getElementById('themeBtn').innerHTML = saved === 'dark' ? '&#9790;' : '&#9728;';
+            }
+        })();
+
+        // Mobile menu
+        function toggleMenu() {
+            const nav = document.getElementById('navLinks');
+            const hamburger = document.getElementById('hamburger');
+            const overlay = document.getElementById('mobileOverlay');
+            nav.classList.toggle('active');
+            hamburger.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        function closeMenu() {
+            const nav = document.getElementById('navLinks');
+            const hamburger = document.getElementById('hamburger');
+            const overlay = document.getElementById('mobileOverlay');
+            nav.classList.remove('active');
+            hamburger.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+
+        // Close menu on link click
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                closeMenu();
+            });
+        });
+
+        // Navbar scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            nav.classList.toggle('scrolled', window.scrollY > 50);
+        });
+
+        // Intersection Observer for fade-in
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
