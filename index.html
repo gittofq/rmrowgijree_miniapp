@@ -932,9 +932,15 @@
             }
 
             .fade-in {
+                opacity: 0;
+                transform: translateY(16px);
+                transition: opacity 0.4s ease, transform 0.4s ease;
+                will-change: opacity, transform;
+            }
+
+            .fade-in.visible {
                 opacity: 1;
-                transform: none;
-                transition: none;
+                transform: translateY(0);
             }
         }
 
