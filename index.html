@@ -98,6 +98,7 @@
             border-radius: 50%;
             filter: blur(80px);
             animation: orbFloat 20s ease-in-out infinite;
+            will-change: transform;
         }
 
         .orb-1 {
@@ -416,13 +417,18 @@
             backdrop-filter: blur(var(--glass-blur));
             -webkit-backdrop-filter: blur(var(--glass-blur));
             box-shadow: var(--glass-shadow);
-            transition: all 0.3s ease;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            will-change: transform;
         }
 
         .glass-card:hover {
             background: var(--bg-card-hover);
             transform: translateY(-4px);
             box-shadow: 0 12px 48px rgba(0, 0, 0, 0.15);
+        }
+
+        section {
+            contain: layout style;
         }
 
         /* How it works */
@@ -522,6 +528,12 @@
         .shop-item {
             text-align: center;
             padding: 32px 24px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .shop-item:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.25), 0 0 0 1px var(--glass-border);
         }
 
         .shop-item .item-emoji {
@@ -896,6 +908,33 @@
 
             .shop-grid {
                 grid-template-columns: 1fr 1fr;
+            }
+
+            /* Mobile perf: disable heavy effects */
+            .orbs {
+                display: none;
+            }
+
+            .glass-card {
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+                background: var(--bg-card);
+            }
+
+            .glass-card:hover {
+                transform: none;
+                box-shadow: var(--glass-shadow);
+            }
+
+            .shop-item:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            }
+
+            .fade-in {
+                opacity: 1;
+                transform: none;
+                transition: none;
             }
         }
 
